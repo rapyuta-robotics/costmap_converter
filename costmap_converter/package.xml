@@ -23,10 +23,13 @@
   <depend>costmap_converter_msgs</depend>
   <depend>cv_bridge</depend>
   <depend>geometry_msgs</depend>
+  <depend>map_msgs</depend>
+  <depend>nav_msgs</depend>
   <depend>nav2_costmap_2d</depend>
   <depend>tf2</depend>
   <depend>pluginlib</depend>
   <depend>rclcpp</depend>
+  <depend>std_srvs</depend>
   <depend>visualization_msgs</depend>
   <!-- <depend>dynamic_reconfigure</depend> -->
 

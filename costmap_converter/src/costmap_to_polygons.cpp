@@ -134,6 +134,9 @@ void CostmapToPolygonsDBSMCCH::initialize(rclcpp::Node::SharedPtr nh)
     parameter_.min_keypoint_separation_ = 0.1;
     nh->get_parameter_or<double>("convex_hull_min_pt_separation", parameter_.min_keypoint_separation_, parameter_.min_keypoint_separation_);
 
+    parameter_.track_unknown_space_ = false;
+    nh->get_parameter_or<bool>("track_unknown_space", parameter_.track_unknown_space_, parameter_.track_unknown_space_);
+
     parameter_buffered_ = parameter_;
 
     // setup dynamic reconfigure
@@ -201,6 +204,8 @@ void CostmapToPolygonsDBSMCCH::updateCostmap2D()
 
       std::unique_lock<nav2_costmap_2d::Costmap2D::mutex_t> lock(*costmap_->getMutex());
 
+      costmap_resolution_ = costmap_->getResolution();
+
       // allocate neighbor lookup
       int cells_x = int(costmap_->getSizeInMetersX() / parameter_.max_distance_) + 1;
       int cells_y = int(costmap_->getSizeInMetersY() / parameter_.max_distance_) + 1;
@@ -223,6 +228,11 @@ void CostmapToPolygonsDBSMCCH::updateCostmap2D()
           int value = costmap_->getCost(i,j);
           if(value >= nav2_costmap_2d::LETHAL_OBSTACLE)
           {
+            // NO_INFORMATION (255) > LETHAL_OBSTACLE (254)
+            if (parameter_.track_unknown_space_ && value == nav2_costmap_2d::NO_INFORMATION)
+            {
+              continue;
+            }
             double x, y;
             costmap_->mapToWorld((unsigned int)i, (unsigned int)j, x, y);
             addPoint(x, y);

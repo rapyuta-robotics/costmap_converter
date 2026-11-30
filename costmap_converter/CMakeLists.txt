@@ -17,6 +17,8 @@ find_package(class_loader REQUIRED)
 find_package(costmap_converter_msgs REQUIRED)
 find_package(cv_bridge REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(map_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
 find_package(nav2_costmap_2d REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
@@ -24,6 +26,7 @@ find_package(tf2_ros REQUIRED)
 find_package(OpenCV REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(std_srvs REQUIRED)
 find_package(visualization_msgs REQUIRED)
 
 set(dependencies
@@ -31,6 +34,8 @@ set(dependencies
     costmap_converter_msgs
     cv_bridge
     geometry_msgs
+    map_msgs
+    nav_msgs
     nav2_costmap_2d
     tf2
     tf2_geometry_msgs
@@ -38,6 +43,7 @@ set(dependencies
     OpenCV
     pluginlib
     rclcpp
+    std_srvs
     visualization_msgs
 )
 
@@ -46,6 +52,8 @@ set(dependency_targets
     ${costmap_converter_msgs_TARGETS}
     cv_bridge::cv_bridge
     ${geometry_msgs_TARGETS}
+    ${map_msgs_TARGETS}
+    ${nav_msgs_TARGETS}
     nav2_costmap_2d::nav2_costmap_2d_core
     tf2::tf2
     tf2_geometry_msgs::tf2_geometry_msgs
@@ -53,6 +61,7 @@ set(dependency_targets
     ${OpenCV_LIBS}
     pluginlib::pluginlib
     rclcpp::rclcpp
+    ${std_srvs_TARGETS}
     ${visualization_msgs_TARGETS}
 )
 
@@ -65,6 +74,7 @@ add_library(costmap_converter SHARED
   src/costmap_to_polygons_concave.cpp
   src/costmap_to_lines_convex_hull.cpp
   src/costmap_to_lines_ransac.cpp
+  src/costmap_to_bounding_box.cpp
   src/costmap_to_dynamic_obstacles/costmap_to_dynamic_obstacles.cpp
   src/costmap_to_dynamic_obstacles/background_subtractor.cpp
   src/costmap_to_dynamic_obstacles/blob_detector.cpp
@@ -88,7 +98,7 @@ install(TARGETS costmap_converter
    DESTINATION lib
 )
 install(TARGETS standalone_converter
-   DESTINATION bin
+   DESTINATION lib/${PROJECT_NAME}
 )
 
 install(DIRECTORY include/
