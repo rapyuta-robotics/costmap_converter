@@ -24,6 +24,7 @@ find_package(tf2_ros REQUIRED)
 find_package(OpenCV REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(visualization_msgs REQUIRED)
 
 set(dependencies
     class_loader
@@ -37,6 +38,22 @@ set(dependencies
     OpenCV
     pluginlib
     rclcpp
+    visualization_msgs
+)
+
+set(dependency_targets
+    class_loader::class_loader
+    ${costmap_converter_msgs_TARGETS}
+    cv_bridge::cv_bridge
+    ${geometry_msgs_TARGETS}
+    nav2_costmap_2d::nav2_costmap_2d_core
+    tf2::tf2
+    tf2_geometry_msgs::tf2_geometry_msgs
+    tf2_ros::tf2_ros
+    ${OpenCV_LIBS}
+    pluginlib::pluginlib
+    rclcpp::rclcpp
+    ${visualization_msgs_TARGETS}
 )
 
 include_directories(
@@ -56,17 +73,15 @@ add_library(costmap_converter SHARED
   src/costmap_to_dynamic_obstacles/multitarget_tracker/HungarianAlg.cpp
 )
 
-ament_target_dependencies(costmap_converter 
-    ${dependencies}
+target_link_libraries(costmap_converter
+    ${dependency_targets}
 )
 
 add_executable(standalone_converter src/costmap_converter_node.cpp)
 
 target_link_libraries(standalone_converter
     costmap_converter
-)
-ament_target_dependencies(standalone_converter
-  ${dependencies}
+    ${dependency_targets}
 )
 
 install(TARGETS costmap_converter
@@ -89,9 +104,8 @@ if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   ament_add_gtest(test_costmap_polygons test/costmap_polygons.cpp)
   if(TARGET test_costmap_polygons)
-    target_link_libraries(test_costmap_polygons costmap_converter)  
+    target_link_libraries(test_costmap_polygons costmap_converter ${dependency_targets})
   endif()
-  ament_target_dependencies(test_costmap_polygons ${dependencies})
 endif()
 
 ament_package()
